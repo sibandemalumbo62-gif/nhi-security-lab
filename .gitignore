@@ -1,0 +1,20 @@
+# --- Secrets: never let these into version control ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials.json
+secrets.*
+
+# --- Python noise ---
+__pycache__/
+*.pyc
+
+# --- Local scan output that may contain sensitive context ---
+*.raw.json
+
+# --- Local canary key for the Day 1 lab (never commit) ---
+canary.local.*
+!canary.local.txt.example

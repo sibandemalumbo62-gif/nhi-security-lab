@@ -1,0 +1,4 @@
+# Use Gitleaks' default ruleset. Deliberately NO allowlist for Day 1:
+# an allowlist would hide the very leak we are trying to detect.
+[extend]
+useDefault = true
