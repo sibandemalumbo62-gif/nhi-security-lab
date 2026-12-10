@@ -74,13 +74,13 @@ Rules for canary mode:
 
 | Item | Result |
 |------|--------|
-| Gitleaks version | `____` |
+| Gitleaks version | `v8.30.1` |
 | Step 6: current files only | no leaks found (153 ms) |
 | Step 7: full history | 2 leaks found in 296 ms |
 | Findings | `aws-access-token` at `config.py` line 1; `generic-api-key` at `config.py` line 2 |
 | Leak commit | `d7001b2` |
 | Step 9: attacker test | ran at about 3:21 PM |
-| Canary alert email | arrived at `____`, `__` minutes later |
+| Canary alert email | arrived at `3:22 PM`, `1` minutes later |
 
 Gitleaks flagged the leaked key in the commit that *added* `config.py`, the file that was later deleted. Older Gitleaks versions report only the access key; newer ones (v8.30.1) also flag the secret key under the `generic-api-key` rule, so expect 1 or 2 findings depending on your version.
 

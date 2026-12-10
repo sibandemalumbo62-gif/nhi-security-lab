@@ -10,14 +10,14 @@
   "Secret": "REDACTED",
   "File": "config.py",
   "SymlinkFile": "",
-  "Commit": "d7001b2d9b74d2bdd76e2a2b4dbce2f74722de95",
+  "Commit": "7c27c0b123190c7a8ec82b1851dfd962ace3be40",
   "Entropy": 3.821928,
   "Author": "Lab User",
   "Email": "lab@example.com",
-  "Date": "2026-12-10T13:20:05Z",
+  "Date": "2026-12-10T13:42:21Z",
   "Message": "Add config",
   "Tags": [],
-  "Fingerprint": "d7001b2d9b74d2bdd76e2a2b4dbce2f74722de95:config.py:aws-access-token:1"
+  "Fingerprint": "7c27c0b123190c7a8ec82b1851dfd962ace3be40:config.py:aws-access-token:1"
  },
  {
   "RuleID": "generic-api-key",
@@ -30,13 +30,13 @@
   "Secret": "REDACTED",
   "File": "config.py",
   "SymlinkFile": "",
-  "Commit": "d7001b2d9b74d2bdd76e2a2b4dbce2f74722de95",
+  "Commit": "7c27c0b123190c7a8ec82b1851dfd962ace3be40",
   "Entropy": 4.7719283,
   "Author": "Lab User",
   "Email": "lab@example.com",
-  "Date": "2026-12-10T13:20:05Z",
+  "Date": "2026-12-10T13:42:21Z",
   "Message": "Add config",
   "Tags": [],
-  "Fingerprint": "d7001b2d9b74d2bdd76e2a2b4dbce2f74722de95:config.py:generic-api-key:2"
+  "Fingerprint": "7c27c0b123190c7a8ec82b1851dfd962ace3be40:config.py:generic-api-key:2"
  }
 ]
