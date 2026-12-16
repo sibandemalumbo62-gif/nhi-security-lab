@@ -1,11 +1,18 @@
-test_list_permission_has_reports_prefix_condition (test_policy.TestAgentReadOnlyS3Policy.test_list_permission_has_reports_prefix_condition) ... ok
-test_list_permission_uses_bucket_resource (test_policy.TestAgentReadOnlyS3Policy.test_list_permission_uses_bucket_resource) ... ok
-test_only_expected_permissions_are_granted (test_policy.TestAgentReadOnlyS3Policy.test_only_expected_permissions_are_granted) ... ok
-test_policy_uses_iam_policy_version (test_policy.TestAgentReadOnlyS3Policy.test_policy_uses_iam_policy_version) ... ok
-test_read_permission_is_limited_to_reports (test_policy.TestAgentReadOnlyS3Policy.test_read_permission_is_limited_to_reports) ... ok
-test_write_and_delete_actions_are_not_granted (test_policy.TestAgentReadOnlyS3Policy.test_write_and_delete_actions_are_not_granted) ... ok
+test_bucket_listing_is_limited_to_named_bucket (test_policy.SafePolicyTests.test_bucket_listing_is_limited_to_named_bucket) ... ok
+test_list_bucket_has_reports_prefix_condition (test_policy.SafePolicyTests.test_list_bucket_has_reports_prefix_condition) ... ok
+test_no_wildcard_resource (test_policy.SafePolicyTests.test_no_wildcard_resource) ... ok
+test_no_write_delete_or_bucket_enumeration_actions (test_policy.SafePolicyTests.test_no_write_delete_or_bucket_enumeration_actions) ... ok
+test_object_read_is_limited_to_reports_prefix (test_policy.SafePolicyTests.test_object_read_is_limited_to_reports_prefix) ... ok
+test_only_allow_statements_exist (test_policy.SafePolicyTests.test_only_allow_statements_exist) ... ok
+test_only_required_s3_actions_are_allowed (test_policy.SafePolicyTests.test_only_required_s3_actions_are_allowed) ... ok
+test_policy_has_supported_version (test_policy.SafePolicyTests.test_policy_has_supported_version) ... ok
+test_unsafe_example_allows_account_bucket_enumeration (test_policy.UnsafeComparisonTests.test_unsafe_example_allows_account_bucket_enumeration) ... ok
+test_unsafe_example_allows_write_and_delete (test_policy.UnsafeComparisonTests.test_unsafe_example_allows_write_and_delete) ... ok
+test_unsafe_example_contains_wildcard_resource (test_policy.UnsafeComparisonTests.test_unsafe_example_contains_wildcard_resource) ... ok
+test_unsafe_example_is_marked_as_allow (test_policy.UnsafeComparisonTests.test_unsafe_example_is_marked_as_allow) ... ok
+test_over_permissive_policy_has_more_actions (test_policy_comparison.TestPolicyComparison.test_over_permissive_policy_has_more_actions) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.001s
+Ran 13 tests in 0.001s
 
 OK

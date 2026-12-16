@@ -111,7 +111,7 @@ Run `git status` and make sure `canary.local.txt` is **not** listed. Never zip t
 ### Roadmap
 
 - [x] **Day 1:** Detect and prevent secrets in Git
-- [ ] **Day 2 (Part B):** Least-privilege JSON permission policies (shrink the blast radius)
+- [x] **Day 2 (Part B):** Least-privilege JSON permission policies (shrink the blast radius) — see [DAY-2.md](DAY-2.md).
 - [ ] **Day 3:** Human-in-the-loop gate for AI agents (default-deny tool access)
 
 Maps to the OWASP Top 10 for Non-Human Identities: *NHI2 Secret Leakage*.

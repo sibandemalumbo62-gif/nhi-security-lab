@@ -1,8 +1,8 @@
-﻿{
+{
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "AllowReadingApprovedReports",
+      "Sid": "AllowReadObjectsOnlyInApprovedReportsPrefix",
       "Effect": "Allow",
       "Action": [
         "s3:GetObject"
@@ -10,7 +10,7 @@
       "Resource": "arn:aws:s3:::nhi-lab-demo-data/reports/*"
     },
     {
-      "Sid": "AllowListingApprovedReports",
+      "Sid": "AllowListOnlyApprovedReportsPrefix",
       "Effect": "Allow",
       "Action": [
         "s3:ListBucket"
