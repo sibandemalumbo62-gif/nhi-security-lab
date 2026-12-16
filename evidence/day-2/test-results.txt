@@ -1,0 +1,11 @@
+test_list_permission_has_reports_prefix_condition (test_policy.TestAgentReadOnlyS3Policy.test_list_permission_has_reports_prefix_condition) ... ok
+test_list_permission_uses_bucket_resource (test_policy.TestAgentReadOnlyS3Policy.test_list_permission_uses_bucket_resource) ... ok
+test_only_expected_permissions_are_granted (test_policy.TestAgentReadOnlyS3Policy.test_only_expected_permissions_are_granted) ... ok
+test_policy_uses_iam_policy_version (test_policy.TestAgentReadOnlyS3Policy.test_policy_uses_iam_policy_version) ... ok
+test_read_permission_is_limited_to_reports (test_policy.TestAgentReadOnlyS3Policy.test_read_permission_is_limited_to_reports) ... ok
+test_write_and_delete_actions_are_not_granted (test_policy.TestAgentReadOnlyS3Policy.test_write_and_delete_actions_are_not_granted) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK
