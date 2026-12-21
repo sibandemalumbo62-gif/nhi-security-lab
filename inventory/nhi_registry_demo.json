@@ -1,0 +1,68 @@
+
+{
+  "policy": {
+    "max_credential_age_days": 90,
+    "max_expiry_days": 90,
+    "audit_timezone": "UTC"
+  },
+  "human_employee_count": 5,
+  "active_owners": [
+    "alice@example.test",
+    "bob@example.test",
+    "carol@example.test",
+    "david@example.test",
+    "eve@example.test"
+  ],
+  "identities": [
+    {
+      "identity_id": "NHI-001",
+      "name": "AI Agent S3 Reader",
+      "type": "iam_role",
+      "human_owner": "alice@example.test",
+      "team": "AI Security",
+      "created_at": "2026-10-01",
+      "expires_at": "2027-01-15",
+      "last_rotated": "2026-11-20"
+    },
+    {
+      "identity_id": "NHI-002",
+      "name": "CI Pipeline Token",
+      "type": "ci_cd_token",
+      "human_owner": "bob@example.test",
+      "team": "DevOps",
+      "created_at": "2026-08-01",
+      "expires_at": "2026-12-01",
+      "last_rotated": "2026-08-01"
+    },
+    {
+      "identity_id": "NHI-003",
+      "name": "Legacy Service Account",
+      "type": "service_account",
+      "human_owner": null,
+      "team": "Infrastructure",
+      "created_at": "2025-12-01",
+      "expires_at": null,
+      "last_rotated": "2025-12-01"
+    },
+    {
+      "identity_id": "NHI-004",
+      "name": "Monitoring API Key",
+      "type": "api_key",
+      "human_owner": "carol@example.test",
+      "team": "Operations",
+      "created_at": "2026-09-01",
+      "expires_at": "2027-03-01",
+      "last_rotated": "2026-09-01"
+    },
+    {
+      "identity_id": "NHI-005",
+      "name": "Old Deployment Token",
+      "type": "ci_cd_token",
+      "human_owner": "former.employee@example.test",
+      "team": "DevOps",
+      "created_at": "2025-11-01",
+      "expires_at": null,
+      "last_rotated": "2025-11-01"
+    }
+  ]
+}

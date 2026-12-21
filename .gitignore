@@ -18,3 +18,13 @@ __pycache__/
 # --- Local canary key for the Day 1 lab (never commit) ---
 canary.local.*
 !canary.local.txt.example
+
+# Local LDAP data - do not publish
+evidence/ldap-before-nhi-changes.ldif
+inventory/ldap_nhi_export.json
+
+# Local Day 5 simulation audit log - do not publish
+reports/day5-demo-audit.jsonl
+.github/workflows/*.backup
+reports/day1_nhi_audit_report.json
+reports/ldap_nhi_audit_report.json

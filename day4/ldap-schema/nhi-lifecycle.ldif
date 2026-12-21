@@ -1,0 +1,19 @@
+dn: cn=nhi-lifecycle,cn=schema,cn=config
+objectClass: olcSchemaConfig
+cn: nhi-lifecycle
+olcAttributeTypes: ( 1.3.6.1.4.1.55555.4.1 NAME 'nhiCredentialExpiresAt'
+ DESC 'ISO 8601 expiry date for a simulated NHI credential' EQUALITY
+ caseExactMatch SYNTAX 1.3.6.1.4.1.1466.115.121.1.15 )
+olcAttributeTypes: ( 1.3.6.1.4.1.55555.4.2 NAME 'nhiLastRotatedAt' DESC
+ 'ISO 8601 date of last simulated credential rotation' EQUALITY
+ caseExactMatch SYNTAX 1.3.6.1.4.1.1466.115.121.1.15 )
+olcAttributeTypes: ( 1.3.6.1.4.1.55555.4.3 NAME 'nhiRotationIntervalDays'
+ DESC 'Required credential rotation interval in days' EQUALITY integerMatch
+ ORDERING integerOrderingMatch SYNTAX 1.3.6.1.4.1.1466.115.121.1.27 )
+olcAttributeTypes: ( 1.3.6.1.4.1.55555.4.4 NAME 'nhiCredentialStatus' DESC
+ 'Recorded status of a simulated NHI credential' EQUALITY caseIgnoreMatch
+ SYNTAX 1.3.6.1.4.1.1466.115.121.1.15 )
+olcObjectClasses: ( 1.3.6.1.4.1.55555.5.1 NAME 'nhiCredentialLifecycle'
+ DESC 'Optional lifecycle metadata for a non-human identity' SUP top
+ AUXILIARY MAY ( nhiCredentialExpiresAt $ nhiLastRotatedAt $
+ nhiRotationIntervalDays $ nhiCredentialStatus ) )

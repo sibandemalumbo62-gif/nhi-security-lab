@@ -115,3 +115,209 @@ Run `git status` and make sure `canary.local.txt` is **not** listed. Never zip t
 - [ ] **Day 3:** Human-in-the-loop gate for AI agents (default-deny tool access)
 
 Maps to the OWASP Top 10 for Non-Human Identities: *NHI2 Secret Leakage*.
+
+
+## Day 4: Non-Human Identity Inventory, Ownership and Credential Lifecycle Audit
+
+### Objective
+
+Extend the security lab to inventory non-human identities (NHIs), identify their human owners and assess simulated credential lifecycle information using a local OpenLDAP directory.
+
+Two service accounts were used:
+
+- `svc-ai-agent` — represents an AI agent.
+- `svc-buildbot` — represents an automated build pipeline.
+
+Both identities have a configured human owner reference.
+
+### Data source and environment
+
+The lab uses a locally running OpenLDAP Docker container with the base DN:
+
+`dc=corp,dc=test`
+
+The employee directory contains demo records. These are not verified production employee identities. The two service accounts were added specifically for this lab.
+
+The LDAP collector uses a local LDAP socket and SASL EXTERNAL authentication. It performs read-only searches and does not require the LDAP administrator password.
+
+### Custom credential lifecycle schema
+
+A custom OpenLDAP schema was introduced to store simulated NHI credential lifecycle metadata.
+
+Four custom attributes were defined:
+
+| Attribute | Purpose |
+|---|---|
+| `nhiCredentialExpiresAt` | Records the simulated credential expiry date. |
+| `nhiLastRotatedAt` | Records the simulated last rotation date. |
+| `nhiRotationIntervalDays` | Defines the expected rotation interval in days. |
+| `nhiCredentialStatus` | Records the credential status. |
+
+The auxiliary object class `nhiCredentialLifecycle` allows these attributes to be associated with existing service-account entries.
+
+Schema source: `day4/ldap-schema/nhi-lifecycle.ldif`
+
+Lifecycle metadata changes: `day4/ldap-schema/nhi-lifecycle-metadata.ldif`
+
+The OIDs use a private lab/demo enterprise-number namespace and are not presented as an officially assigned production namespace.
+
+### Audit workflow
+
+1. `scripts/collect_ldap_nhi.py` reads service-account entries from OpenLDAP.
+2. The collector checks whether each configured owner DN resolves to an employee entry.
+3. The collector retrieves the four credential lifecycle attributes.
+4. The collector exports the results to `inventory/ldap_nhi_export.json`.
+5. `scripts/audit_ldap_nhi.py` checks identity IDs, identity types and owner references.
+6. The auditor validates lifecycle metadata and evaluates expiry and rotation deadlines.
+7. The audit writes its report to `reports/ldap_nhi_audit_report.json`.
+
+### Audit results
+
+The local LDAP collector and auditor produced these results:
+
+| Check | Result |
+|---|---:|
+| Identities collected | 2 |
+| Owner references resolved | 2 |
+| Lifecycle records assessed | 2 |
+| Lifecycle records not assessed | 0 |
+| Total lifecycle findings | 2 |
+
+The two simulated service accounts produced different results:
+
+| Identity | Result |
+|---|---|
+| `svc-ai-agent` | No expiry or rotation finding. |
+| `svc-buildbot` | Credential expiry detected. |
+| `svc-buildbot` | Credential rotation overdue detected. |
+
+The findings were:
+
+- `credential_expired` — CRITICAL
+- `credential_rotation_overdue` — HIGH
+
+The Build Bot record was deliberately configured with an expired date and an overdue rotation date to demonstrate detection.
+
+These findings describe simulated metadata, not confirmed exposure of real credentials.
+
+### Automated tests
+
+Eleven dedicated tests are included in `tests/test_ldap_nhi_audit.py`.
+
+The tests cover:
+
+- Valid identity and resolved owner.
+- Missing and unresolved owners.
+- Duplicate identity IDs.
+- Invalid identity records.
+- Invalid identity-list input.
+- Healthy credential lifecycle metadata.
+- Expired credentials.
+- Overdue credential rotation.
+- Missing lifecycle metadata.
+- Invalid rotation intervals.
+
+Test results:
+
+- 11 LDAP audit tests passed.
+- 63 tests passed across the complete project.
+- 0 tests failed.
+
+The full test suite also covers the existing policy controls, tool guardrails, approval workflows, audit logging and NHI lifecycle checks.
+
+### Security scope and limitations
+
+- The LDAP collector performs read-only directory searches.
+- Owner resolution confirms that an owner DN resolves; it does not prove that the owner's account is active or unlocked.
+- No real service-account passwords, API keys or cloud credentials were created or collected.
+- Expiry and rotation checks evaluate recorded metadata, not actual credential validity.
+- No real credential rotation, revocation or live permission changes are performed.
+- The service-account lifecycle dates are simulated demonstration data.
+- Employee directory records are demo data, not production company records.
+- The audit does not connect to a real secrets manager or cloud identity provider.
+
+The LDAP identity audit complements the separate JSON-based NHI lifecycle auditor. They assess different data sources and should not be confused.
+
+## Day 5: Rogue AI Agent Detection and Containment
+
+### Objective
+
+Extend the NHI and AI security lab with a simulated containment gateway that evaluates agent actions before they are allowed to proceed.
+
+The gateway combines explicit identity-based policy checks with behavioural monitoring. Its purpose is to demonstrate how suspicious agent activity can be detected, flagged for human review and temporarily blocked.
+
+### What was implemented
+
+The Day 5 implementation is located in `day5/`.
+
+It includes:
+
+- `models.py` — defines action requests, security decisions and gateway configuration.
+- `policy.py` — defines an explicit allow-list of permitted identities, actions and resources.
+- `gateway.py` — evaluates requests, tracks recent activity, detects suspicious behaviour and manages the circuit breaker.
+
+The gateway uses two main security controls:
+
+**1. Explicit policy enforcement**
+
+An identity can only perform actions that are explicitly permitted by the configured policy. Unlisted identity, action or resource combinations are denied by default.
+
+**2. Behaviour-based detection**
+
+The gateway monitors action history using two rules: (1) an action-velocity threshold of four actions within a configured 10-second window, and (2) a sensitive internal action followed by a request involving an external or public scope.
+
+When suspicious behaviour is detected, the gateway can flag the request for human review and open a circuit breaker.
+
+### Rogue agent simulation
+
+The demonstration is located in `examples/run_simulation.py`.
+
+It simulates the following sequence:
+
+1. An agent reads an internal configuration resource. The request is allowed.
+2. The same agent attempts to send information to an external destination. The behaviour detector flags the request because of the rapid internal-to-external scope change.
+3. The circuit breaker opens and a human-review record is created.
+4. Further requests are blocked while the circuit breaker remains open.
+
+The simulation records audit events in:
+
+`reports/day5-demo-audit.jsonl`
+
+This is local demonstration output and is excluded from Git using `.gitignore`.
+
+### Automated tests
+
+Eleven dedicated tests are included in `tests/test_gateway.py`.
+
+They cover:
+
+- Explicitly permitted actions.
+- Default-deny behaviour for unlisted actions.
+- Action velocity detection.
+- Internal-to-external scope-change detection.
+- Circuit-breaker activation.
+- Human-review record creation.
+- Audit event generation.
+- Circuit-breaker cooldown and reset.
+- Isolation of activity histories between identities.
+- Unknown identity handling.
+- Activity history window behaviour.
+
+Test results:
+
+- 11 Day 5 gateway tests passed.
+- 74 tests passed across the complete project.
+- 0 tests failed.
+
+### Security scope and limitations
+
+- This is a local simulation, not a production AI security gateway.
+- The gateway does not connect to a real AI model or intercept real cloud API requests.
+- The demonstration uses synthetic identities and resources.
+- No real credentials or access tokens are issued, revoked or rotated.
+- The circuit breaker only blocks requests that pass through this gateway.
+- The human-review process creates a pending review record; it does not provide a real approval interface.
+- Activity history is stored in memory and is lost when the process exits.
+- Behavioural detection uses defined rules and thresholds; it does not detect every form of prompt injection, compromised identity or malicious agent behaviour.
+
+Day 5 demonstrates how policy enforcement, behavioural monitoring, audit logging and temporary containment can work together to reduce the risk of rogue agent activity.

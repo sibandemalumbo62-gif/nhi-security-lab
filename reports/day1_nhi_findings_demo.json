@@ -1,0 +1,78 @@
+{
+  "as_of": "2026-12-21",
+  "policy": {
+    "max_credential_age_days": 90,
+    "max_expiry_days": 90
+  },
+  "summary": {
+    "registered_nhi_count": 5,
+    "human_employee_count": 5,
+    "nhi_to_human_ratio": 1.0,
+    "total_findings": 9,
+    "issue_counts": {
+      "expired_credential": 1,
+      "stale_credential": 4,
+      "orphaned_identity": 1,
+      "non_expiring_credential": 2,
+      "inactive_or_unknown_owner": 1
+    },
+    "validation_error_count": 0
+  },
+  "validation_errors": [],
+  "findings": [
+    {
+      "identity_id": "NHI-002",
+      "severity": "critical",
+      "issue": "expired_credential",
+      "detail": "Credential expired on 2026-12-01."
+    },
+    {
+      "identity_id": "NHI-002",
+      "severity": "high",
+      "issue": "stale_credential",
+      "detail": "Last rotated 142 days ago; policy maximum is 90 days."
+    },
+    {
+      "identity_id": "NHI-003",
+      "severity": "critical",
+      "issue": "orphaned_identity",
+      "detail": "No human owner is assigned."
+    },
+    {
+      "identity_id": "NHI-003",
+      "severity": "high",
+      "issue": "non_expiring_credential",
+      "detail": "No expiry date is configured."
+    },
+    {
+      "identity_id": "NHI-003",
+      "severity": "high",
+      "issue": "stale_credential",
+      "detail": "Last rotated 385 days ago; policy maximum is 90 days."
+    },
+    {
+      "identity_id": "NHI-004",
+      "severity": "high",
+      "issue": "stale_credential",
+      "detail": "Last rotated 111 days ago; policy maximum is 90 days."
+    },
+    {
+      "identity_id": "NHI-005",
+      "severity": "high",
+      "issue": "inactive_or_unknown_owner",
+      "detail": "Owner 'former.employee@example.test' is not in the active owners list."
+    },
+    {
+      "identity_id": "NHI-005",
+      "severity": "high",
+      "issue": "non_expiring_credential",
+      "detail": "No expiry date is configured."
+    },
+    {
+      "identity_id": "NHI-005",
+      "severity": "high",
+      "issue": "stale_credential",
+      "detail": "Last rotated 415 days ago; policy maximum is 90 days."
+    }
+  ]
+}

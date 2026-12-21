@@ -1,0 +1,35 @@
+dn: uid=svc-ai-agent,ou=service-accounts,dc=corp,dc=test
+changetype: modify
+add: objectClass
+objectClass: nhiCredentialLifecycle
+-
+add: nhiCredentialExpiresAt
+nhiCredentialExpiresAt: 2027-03-21T00:00:00Z
+-
+add: nhiLastRotatedAt
+nhiLastRotatedAt: 2026-12-01T00:00:00Z
+-
+add: nhiRotationIntervalDays
+nhiRotationIntervalDays: 90
+-
+add: nhiCredentialStatus
+nhiCredentialStatus: active
+-
+
+dn: uid=svc-buildbot,ou=service-accounts,dc=corp,dc=test
+changetype: modify
+add: objectClass
+objectClass: nhiCredentialLifecycle
+-
+add: nhiCredentialExpiresAt
+nhiCredentialExpiresAt: 2026-11-01T00:00:00Z
+-
+add: nhiLastRotatedAt
+nhiLastRotatedAt: 2026-08-01T00:00:00Z
+-
+add: nhiRotationIntervalDays
+nhiRotationIntervalDays: 90
+-
+add: nhiCredentialStatus
+nhiCredentialStatus: active
+-
