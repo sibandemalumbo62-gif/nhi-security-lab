@@ -26,9 +26,15 @@ class PolicyEngine:
 
     VALID_RISKS = {"low", "high", "critical"}
 
-    def __init__(self, policy: dict, audit_logger=None):
+    def __init__(
+        self,
+        policy: dict,
+        audit_logger=None,
+        approval_store=None,
+    ):
         self.policy = json.loads(json.dumps(policy))
         self.audit_logger = audit_logger
+        self.approval_store = approval_store
         self._approvals = {}
         self._lock = RLock()
 
@@ -149,7 +155,7 @@ class PolicyEngine:
         return sha256(payload.encode("utf-8")).hexdigest()
 
     def approve(self, request, approver_id: str, approved: bool):
-        """Simulate a human approval decision."""
+        """Record a human approval decision."""
 
         if not isinstance(approver_id, str) or not approver_id.strip():
             raise ValueError("A valid human approver is required")
@@ -163,6 +169,13 @@ class PolicyEngine:
             )
 
         if not approved:
+            if self.approval_store is not None:
+                self.approval_store.record_decision(
+                    request,
+                    approver_id=approver_id,
+                    approved=False,
+                )
+
             self._log(
                 "approval_decision",
                 request,
@@ -170,13 +183,23 @@ class PolicyEngine:
                 "rejected",
                 approver_id,
             )
+
             return None
 
         token = secrets.token_urlsafe(32)
-        fingerprint = self._fingerprint(request)
 
-        with self._lock:
-            self._approvals[token] = fingerprint
+        if self.approval_store is not None:
+            self.approval_store.record_decision(
+                request,
+                approver_id=approver_id,
+                approved=True,
+                token=token,
+            )
+        else:
+            fingerprint = self._fingerprint(request)
+
+            with self._lock:
+                self._approvals[token] = fingerprint
 
         self._log(
             "approval_decision",
@@ -189,7 +212,7 @@ class PolicyEngine:
         return token
 
     def execute(self, request, executors, approval_token=None):
-        """Check policy, log the decision, then execute if permitted."""
+        """Authorize, verify approval, and execute a tool."""
 
         decision = self.evaluate(request)
 
@@ -242,23 +265,13 @@ class PolicyEngine:
                 )
                 raise PermissionError("Human approval is required")
 
-            fingerprint = self._fingerprint(request)
+            if self.approval_store is not None:
+                result = self.approval_store.consume_approval(
+                    approval_token,
+                    request,
+                )
 
-            with self._lock:
-                stored = self._approvals.get(approval_token)
-
-                if stored is None:
-                    self._log(
-                        "authorization",
-                        request,
-                        Decision.REQUIRE_APPROVAL,
-                        "invalid_or_reused_approval",
-                    )
-                    raise PermissionError(
-                        "Invalid, expired or already-used approval"
-                    )
-
-                if not secrets.compare_digest(stored, fingerprint):
+                if result == "mismatch":
                     self._log(
                         "authorization",
                         request,
@@ -269,7 +282,46 @@ class PolicyEngine:
                         "Approval does not match this request"
                     )
 
-                del self._approvals[approval_token]
+                if result != "consumed":
+                    self._log(
+                        "authorization",
+                        request,
+                        Decision.REQUIRE_APPROVAL,
+                        "invalid_or_reused_approval",
+                    )
+                    raise PermissionError(
+                        "Invalid, expired or already-used approval"
+                    )
+
+            else:
+                fingerprint = self._fingerprint(request)
+
+                with self._lock:
+                    stored = self._approvals.get(approval_token)
+
+                    if stored is None:
+                        self._log(
+                            "authorization",
+                            request,
+                            Decision.REQUIRE_APPROVAL,
+                            "invalid_or_reused_approval",
+                        )
+                        raise PermissionError(
+                            "Invalid, expired or already-used approval"
+                        )
+
+                    if not secrets.compare_digest(stored, fingerprint):
+                        self._log(
+                            "authorization",
+                            request,
+                            Decision.REQUIRE_APPROVAL,
+                            "approval_request_mismatch",
+                        )
+                        raise PermissionError(
+                            "Approval does not match this request"
+                        )
+
+                    del self._approvals[approval_token]
 
         elif approval_token is not None:
             self._log(
