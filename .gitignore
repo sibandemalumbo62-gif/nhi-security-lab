@@ -29,3 +29,22 @@ reports/day5-demo-audit.jsonl
 .github/workflows/*.backup
 reports/day1_nhi_audit_report.json
 reports/ldap_nhi_audit_report.json
+# Python packaging artifacts
+*.egg-info/
+build/
+dist/
+
+# Python caches
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local Python virtual environments
+.venv/
+.venv-test/
+venv/

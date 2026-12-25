@@ -1,323 +1,579 @@
-# Non-Human Identity (NHI) & AI Security Lab
+﻿# Non-Human Identity (NHI) & AI Security Lab
 
-Hands-on, build-in-public lab on securing machine credentials: API keys, tokens, and service accounts.
+A hands-on cybersecurity engineering lab focused on securing non-human identities (NHIs), machine credentials, service accounts and autonomous AI agents.
 
-## Day 1: Leaked secrets in Git history
+This project explores practical security controls for:
 
-**Lesson:** deleting a secret file does not delete the secret. It stays in Git history until you scan for it and remove it properly.
+- Secret detection and prevention in Git history.
+- Least-privilege access policies.
+- NHI ownership and credential lifecycle governance.
+- Default-deny authorization and human approval for sensitive AI-agent actions.
+- Runtime behavioural monitoring, suspicious activity detection and containment.
+- Security audit logging and automated testing.
 
-> By default the credentials are **fake**: they match real key *formats* so scanners react to them. Optionally you can use a harmless **Canarytoken** key instead (see below). The risky part always happens in a throwaway sandbox repo in your TEMP folder, which is never pushed.
+The lab uses synthetic identities, simulated actions and controlled demonstrations. It is an educational security engineering project, not a production security platform.
 
-### What the lab does
+**Technology:** Python, Git, Gitleaks, AWS IAM policy examples, PostgreSQL approval workflows, Pytest and GitHub Actions.
 
-| Step | What happens | What it teaches |
-|------|--------------|-----------------|
-| 1-2 | Create a sandbox repo and an ordinary first commit | Clean starting point |
-| 3 | Commit a `config.py` with a hardcoded AWS key | The common developer mistake |
-| 4 | Delete `config.py` in a later commit | The false sense of safety |
-| 5 | `git show <commit>:config.py` | The secret is still readable |
-| 6 | Gitleaks on current files only (`--no-git`) | Why scanning only today's files misses it |
-| 7 | Gitleaks on full history | Detection: exact file, line, and commit |
-| 8 | `.gitignore` blocks `.env` | Prevention |
-| 9 | *(canary mode)* Use the key recovered from history | What an attacker's first move looks like, and how a canary alerts you |
+---
 
-### Run it
+## Table of Contents
 
-Prerequisites for both systems: [Git](https://git-scm.com) and [Gitleaks](https://github.com/gitleaks/gitleaks) installed (Windows: `winget install Git.Git`, `winget install Gitleaks.Gitleaks`). Tested with Gitleaks v8.18.4 and v8.30.1.
+1. [Project Overview](#project-overview)
+2. [Day 1: Leaked Secrets in Git History](#day-1-leaked-secrets-in-git-history)
+3. [Day 2: Least-Privilege Access Policies](#day-2-least-privilege-access-policies)
+4. [NHI Lifecycle Audit](#nhi-lifecycle-audit--identity-governance)
+5. [Day 3: Human-in-the-Loop Authorization](#day-3-human-in-the-loop-authorization)
+6. [Day 5: Rogue Agent and Token Containment](#day-5-rogue-agent-and-token-containment)
+7. [Installation](#installation)
+8. [Running the Demonstration](#running-the-demonstration)
+9. [Automated Testing](#automated-testing)
+10. [Security Architecture](#security-architecture)
+11. [Security Limitations](#security-limitations)
+12. [Development Roadmap](#development-roadmap)
 
-**macOS / Linux** (fake key only):
+---
 
-```bash
-bash scripts/day1_lab.sh
+## Project Overview
+
+Non-human identities include machine accounts, service accounts, API keys, application identities, automated workloads and AI agents.
+
+These identities often have access to sensitive systems and resources. Poorly managed credentials or excessive permissions can create security risks.
+
+This lab explores how to reduce those risks through several defensive security engineering techniques.
+
+The project is organised into practical modules covering the lifecycle of non-human identities:
+
+| Security area | Demonstration |
+|---|---|
+| Secret management | Detecting leaked credentials in Git history |
+| Access management | Applying least-privilege permission policies |
+| Identity governance | Auditing NHI ownership and credential lifecycle |
+| AI agent security | Controlling access to tools and sensitive actions |
+| Runtime containment | Detecting suspicious behaviour and blocking subsequent actions |
+| Security monitoring | Recording authorization and containment events |
+
+## Day 1: Leaked Secrets in Git History
+
+**Lesson:** Deleting a secret file does not delete the secret from Git history.
+
+Credentials can remain accessible in previous commits even after the original file has been removed.
+
+### What the lab demonstrates
+
+| Step | Activity | Security lesson |
+|---|---|---|
+| 1–2 | Create a temporary sandbox repository | Establish a clean starting point |
+| 3 | Commit a configuration file containing a fake AWS key | Demonstrate hardcoded credentials |
+| 4 | Delete the configuration file | Deleting a file does not erase Git history |
+| 5 | Recover the file from an earlier commit | Previously committed secrets remain accessible |
+| 6 | Scan current files using Gitleaks with `--no-git` | Current-file scanning can miss historical leaks |
+| 7 | Scan full Git history | Detect secrets in previous commits |
+| 8 | Configure `.gitignore` | Prevent accidental tracking of secret files |
+| 9 | Optional Canarytoken demonstration | Understand how credential-use alerts work |
+
+### Prerequisites
+
+- [Git](https://git-scm.com/)
+- [Gitleaks](https://github.com/gitleaks/gitleaks)
+
+Windows installation:
+
+```powershell
+winget install Git.Git
+winget install Gitleaks.Gitleaks
 ```
 
-Add `--no-pause` to skip the pauses.
+### Running the lab
 
-**Windows 11** (fake key or Canarytoken):
+**Windows 11:**
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\day1_lab.ps1
 ```
 
-The script pauses at each step and explains *why* before it runs anything. At the start it asks which credentials to use:
+**macOS / Linux:**
 
-| Mode | Key | Risk | Extra payoff |
-|------|-----|------|--------------|
-| **1 (default)** | Fake key | None | Detection and prevention demo |
-| **2** | [Canarytoken](https://canarytokens.org) AWS key | None: it has zero permissions | Bonus Step 9: an email alert when the leaked key is used |
+```bash
+bash scripts/day1_lab.sh
+```
 
-For Step 9 in canary mode you also need the AWS CLI (`winget install Amazon.AWSCLI`). If PowerShell says it is not installed right after you installed it, close and reopen PowerShell.
+The scripts use fake credentials by default and create a temporary sandbox repository.
 
-### Optional: use a Canarytoken (real-looking, harmless key)
+### Optional Canarytoken demonstration
 
-A Canarytoken AWS key is a real access key attached to an IAM user with **no permissions**. It can do nothing, but if anyone uses it, you are emailed their IP address and user agent.
+A Canarytoken AWS key is a harmless monitoring token designed to alert its owner when someone uses it.
 
-1. Go to [canarytokens.org](https://canarytokens.org), choose the **AWS keys** token, and enter your email plus a reminder such as `Day 1 lab sandbox`.
-2. Copy the **Access Key ID** and **Secret Access Key** it gives you.
-3. Run the script, choose mode **2**, and paste them when prompted. The secret is hidden as you type.
-4. At Step 9, the script recovers the key **from Git history** and runs `aws sts get-caller-identity`, the same first move an attacker makes. Expect the alert email in **2 to 30 minutes**, because it passes through AWS CloudTrail first.
+It has no AWS permissions.
 
-Rules for canary mode:
+To use it:
 
-- **Saved key:** copy `canary.local.txt.example` to `canary.local.txt` and fill in your key (credentials-file format). The script finds it and asks "Use it? (Y/n)". No pasting needed.
-- **That file is gitignored** (`canary.local.*`), so `git add` skips it and pushing this repo will not publish it. Never remove that ignore rule, and never share the folder or zip publicly while the file is in it.
-- Otherwise, choose mode 2 and paste a key; you must type `CANARY` to confirm. **Never paste a real AWS key.**
-- The key is copied into the throwaway sandbox only for the lab. Step 5 masks it on screen so screenshots are safe to post.
-- Do not screenshot the Step 9 command output: it shows AWS account details. Screenshot the alert email instead.
-- Do not push the sandbox to GitHub.
-- A folder scan such as `gitleaks detect --no-git --source .` **will** flag `canary.local.txt`. That is expected, and Git history stays clean.
-- Delete the sandbox afterwards: `Remove-Item -Recurse -Force "$env:TEMP\nhi-day1-sandbox"`
+1. Visit [Canarytokens](https://canarytokens.org).
+2. Select the AWS keys token.
+3. Provide an email address.
+4. Copy the generated access key and secret key.
+5. Run the Windows script and select Canarytoken mode.
+6. Follow the script's instructions for the optional detection demonstration.
 
-### Results
+Never use real AWS credentials in this exercise.
 
-**My run (Windows 11, canary mode, 10 Dec 2026):**
+The demonstration uses a throwaway sandbox repository and should not be pushed to GitHub.
+
+### Day 1 results
+
+**My recorded run: Windows 11, Canarytoken mode, 10 December 2026.**
 
 | Item | Result |
-|------|--------|
-| Gitleaks version | `v8.30.1` |
-| Step 6: current files only | no leaks found (153 ms) |
-| Step 7: full history | 2 leaks found in 296 ms |
-| Findings | `aws-access-token` at `config.py` line 1; `generic-api-key` at `config.py` line 2 |
-| Leak commit | `d7001b2` |
-| Step 9: attacker test | ran at about 3:21 PM |
-| Canary alert email | arrived at `3:22 PM`, `1` minutes later |
-
-Gitleaks flagged the leaked key in the commit that *added* `config.py`, the file that was later deleted. Older Gitleaks versions report only the access key; newer ones (v8.30.1) also flag the secret key under the `generic-api-key` rule, so expect 1 or 2 findings depending on your version.
-
-Scanning only the current files (Step 6) found nothing. That is the point of the lesson.
-
-A redacted copy of the scan report is in [`evidence/gitleaks-report.json`](evidence/gitleaks-report.json). It contains no secret values.
-
-### Fixing it properly
-
-- **Never hardcode.** See [`examples/secure_app.py`](examples/secure_app.py): credentials come from an IAM role, SSO, or environment variables.
-- **Ignore secret files.** [`.gitignore`](.gitignore) blocks `.env`, `*.pem`, `*.key`; [`.env.example`](.env.example) is the safe empty template.
-- **Optional guardrail:** `pip install pre-commit && pre-commit install` blocks a secret at commit time using [`.pre-commit-config.yaml`](.pre-commit-config.yaml).
-- **CI backup:** [`.github/workflows/gitleaks.yml`](.github/workflows/gitleaks.yml) scans the full history on every push and pull request, so a bypassed local hook is still caught.
-- **If a real key leaks:** revoke and rotate it **first**. Cleaning history comes second, because the key may already have been copied.
-
-### Before you share or publish this folder
-
-Run `git status` and make sure `canary.local.txt` is **not** listed. Never zip the folder with that file inside; zip tools ignore `.gitignore`. The safest way to share is `git push`, which skips ignored files.
-
-### Honest limits
-
-- `.gitignore` only protects files Git is **not already tracking**. It does nothing for a file committed earlier.
-- `git add -f` overrides `.gitignore`. Pre-commit hooks and CI scanning are the backup.
-- Gitleaks finds *known patterns*. It can miss unusual or custom secrets.
-- Gitleaks rules change between versions, so results can differ slightly (see Results).
-- Static keys are the root problem. Prefer short-lived credentials (roles, OIDC federation).
-
-### Roadmap
-
-- [x] **Day 1:** Detect and prevent secrets in Git
-- [x] **Day 2 (Part B):** Least-privilege JSON permission policies (shrink the blast radius) — see [DAY-2.md](DAY-2.md).
-- [ ] **Day 3:** Human-in-the-loop gate for AI agents (default-deny tool access)
-
-Maps to the OWASP Top 10 for Non-Human Identities: *NHI2 Secret Leakage*.
-
-
-## Day 4: Non-Human Identity Inventory, Ownership and Credential Lifecycle Audit
-
-### Objective
-
-Extend the security lab to inventory non-human identities (NHIs), identify their human owners and assess simulated credential lifecycle information using a local OpenLDAP directory.
-
-Two service accounts were used:
-
-- `svc-ai-agent` — represents an AI agent.
-- `svc-buildbot` — represents an automated build pipeline.
-
-Both identities have a configured human owner reference.
-
-### Data source and environment
-
-The lab uses a locally running OpenLDAP Docker container with the base DN:
-
-`dc=corp,dc=test`
-
-The employee directory contains demo records. These are not verified production employee identities. The two service accounts were added specifically for this lab.
-
-The LDAP collector uses a local LDAP socket and SASL EXTERNAL authentication. It performs read-only searches and does not require the LDAP administrator password.
-
-### Custom credential lifecycle schema
-
-A custom OpenLDAP schema was introduced to store simulated NHI credential lifecycle metadata.
-
-Four custom attributes were defined:
-
-| Attribute | Purpose |
 |---|---|
-| `nhiCredentialExpiresAt` | Records the simulated credential expiry date. |
-| `nhiLastRotatedAt` | Records the simulated last rotation date. |
-| `nhiRotationIntervalDays` | Defines the expected rotation interval in days. |
-| `nhiCredentialStatus` | Records the credential status. |
+| Gitleaks version | v8.30.1 |
+| Current-files scan | No leaks found |
+| Full Git-history scan | 2 findings |
+| First finding | `aws-access-token` in `config.py` |
+| Second finding | `generic-api-key` in `config.py` |
+| Canary alert | Received approximately one minute after the test |
 
-The auxiliary object class `nhiCredentialLifecycle` allows these attributes to be associated with existing service-account entries.
+The historical scan detected credentials in the commit that originally introduced the configuration file, even though the file had subsequently been deleted.
 
-Schema source: `day4/ldap-schema/nhi-lifecycle.ldif`
+A redacted scan report is available at `evidence/gitleaks-report.json`.
 
-Lifecycle metadata changes: `day4/ldap-schema/nhi-lifecycle-metadata.ldif`
+### Prevention and remediation
 
-The OIDs use a private lab/demo enterprise-number namespace and are not presented as an officially assigned production namespace.
+- Never hardcode credentials.
+- Use IAM roles, SSO, environment variables or short-lived credentials.
+- Add sensitive files to `.gitignore`.
+- Use pre-commit hooks to detect secrets before committing.
+- Use CI scanning as an additional safeguard.
+- Revoke and rotate any real credential that has been exposed.
 
-### Audit workflow
+**Important:** `.gitignore` does not remove files that Git is already tracking.
 
-1. `scripts/collect_ldap_nhi.py` reads service-account entries from OpenLDAP.
-2. The collector checks whether each configured owner DN resolves to an employee entry.
-3. The collector retrieves the four credential lifecycle attributes.
-4. The collector exports the results to `inventory/ldap_nhi_export.json`.
-5. `scripts/audit_ldap_nhi.py` checks identity IDs, identity types and owner references.
-6. The auditor validates lifecycle metadata and evaluates expiry and rotation deadlines.
-7. The audit writes its report to `reports/ldap_nhi_audit_report.json`.
+---
 
-### Audit results
+## Day 2: Least-Privilege Access Policies
 
-The local LDAP collector and auditor produced these results:
+This module demonstrates how to reduce the permissions granted to machine identities.
 
-| Check | Result |
+The objective is to ensure that an identity receives only the permissions necessary to perform its intended task.
+
+### Security principles
+
+- Avoid wildcard permissions.
+- Restrict access to specific resources.
+- Limit access to required actions.
+- Prevent unnecessary write and delete permissions.
+- Apply resource-level restrictions.
+
+### Demonstration files
+
+| File | Purpose |
+|---|---|
+| `least-privilege-agent-policy.json` | Example restricted policy |
+| `iam-policy.tf` | Terraform policy example |
+| `policies/` | Policy demonstration files |
+| `DAY-2.md` | Day 2 documentation |
+
+The lab also includes an intentionally over-permissive policy for comparison.
+
+Automated tests check that the restricted policy does not introduce unnecessary permissions.
+
+---
+
+## NHI Lifecycle Audit — Identity Governance
+
+This module extends the lab beyond detecting leaked secrets.
+
+It demonstrates how organizations can audit non-human identities, identify ownership and credential-lifecycle weaknesses, and enforce security policies through automated checks.
+
+### What it does
+
+The lifecycle auditor examines a JSON inventory of machine identities, including service accounts, API credentials and AI-agent identities.
+
+It checks for:
+
+- **Orphaned identities:** NHIs without an assigned human owner.
+- **Inactive owners:** identities assigned to former or unrecognised employees.
+- **Non-expiring credentials:** credentials without an expiry date.
+- **Expired credentials:** credentials that have passed their expiry date.
+- **Excessive credential lifetime:** credentials expiring beyond the configured policy limit.
+- **Stale credentials:** credentials that have not been rotated within the permitted period.
+
+### Policy configuration
+
+| Policy | Value |
 |---|---:|
-| Identities collected | 2 |
-| Owner references resolved | 2 |
-| Lifecycle records assessed | 2 |
-| Lifecycle records not assessed | 0 |
-| Total lifecycle findings | 2 |
+| Maximum credential age | 90 days |
+| Maximum expiry period | 90 days |
+| Credential rotation threshold | 90 days |
+| Audit timezone | UTC |
 
-The two simulated service accounts produced different results:
+### Architecture and files
 
-| Identity | Result |
+| File | Purpose |
 |---|---|
-| `svc-ai-agent` | No expiry or rotation finding. |
-| `svc-buildbot` | Credential expiry detected. |
-| `svc-buildbot` | Credential rotation overdue detected. |
+| `inventory/nhi_registry.json` | Clean demonstration inventory |
+| `inventory/nhi_registry_demo.json` | Intentionally vulnerable inventory |
+| `scripts/audit_nhi_lifecycle.py` | Lifecycle auditing engine |
+| `tests/test_nhi_lifecycle.py` | Automated tests |
+| `reports/day1_nhi_audit_report.json` | Clean audit report |
+| `reports/day1_nhi_findings_demo.json` | Vulnerable audit report |
+| `.github/workflows/nhi-lifecycle.yml` | Automated CI security gate |
 
-The findings were:
+### Running the audit
 
-- `credential_expired` — CRITICAL
-- `credential_rotation_overdue` — HIGH
+Run the clean inventory:
 
-The Build Bot record was deliberately configured with an expired date and an overdue rotation date to demonstrate detection.
+```powershell
+python .\scripts\audit_nhi_lifecycle.py --as-of 2026-12-21 --fail-on-findings
+```
 
-These findings describe simulated metadata, not confirmed exposure of real credentials.
+Expected result: zero findings.
 
-### Automated tests
+Run the intentionally vulnerable inventory:
 
-Eleven dedicated tests are included in `tests/test_ldap_nhi_audit.py`.
+```powershell
+python .\scripts\audit_nhi_lifecycle.py --registry .\inventory\nhi_registry_demo.json --output .\reports\day1_nhi_findings_demo.json --as-of 2026-12-21 --fail-on-findings
+```
 
-The tests cover:
+Expected result: nine security findings.
 
-- Valid identity and resolved owner.
-- Missing and unresolved owners.
-- Duplicate identity IDs.
-- Invalid identity records.
-- Invalid identity-list input.
-- Healthy credential lifecycle metadata.
-- Expired credentials.
-- Overdue credential rotation.
-- Missing lifecycle metadata.
-- Invalid rotation intervals.
+### Demonstration results
 
-Test results:
+| Finding | Severity | Count |
+|---|---|---:|
+| Expired credential | Critical | 1 |
+| Orphaned identity | Critical | 1 |
+| Stale credential | High | 4 |
+| Non-expiring credential | High | 2 |
+| Inactive or unknown owner | High | 1 |
+| **Total** | | **9** |
 
-- 11 LDAP audit tests passed.
-- 63 tests passed across the complete project.
-- 0 tests failed.
+The clean demonstration inventory produces zero findings.
 
-The full test suite also covers the existing policy controls, tool guardrails, approval workflows, audit logging and NHI lifecycle checks.
+### Continuous integration
 
-### Security scope and limitations
+The lifecycle workflow:
 
-- The LDAP collector performs read-only directory searches.
-- Owner resolution confirms that an owner DN resolves; it does not prove that the owner's account is active or unlocked.
-- No real service-account passwords, API keys or cloud credentials were created or collected.
-- Expiry and rotation checks evaluate recorded metadata, not actual credential validity.
-- No real credential rotation, revocation or live permission changes are performed.
-- The service-account lifecycle dates are simulated demonstration data.
-- Employee directory records are demo data, not production company records.
-- The audit does not connect to a real secrets manager or cloud identity provider.
+1. Checks out the repository.
+2. Sets up Python.
+3. Installs Pytest.
+4. Runs automated tests.
+5. Audits the clean NHI inventory.
+6. Fails the workflow if security findings exist.
+7. Uploads the audit report as a workflow artifact.
 
-The LDAP identity audit complements the separate JSON-based NHI lifecycle auditor. They assess different data sources and should not be confused.
+### Important limitations
 
-## Day 5: Rogue AI Agent Detection and Containment
+- The inventory contains synthetic demonstration data.
+- The auditor examines only identities included in the supplied JSON registry.
+- It does not discover live cloud identities.
+- It does not revoke credentials.
+- Policy thresholds are demonstration settings and should be adapted to organisational requirements.
 
-### Objective
+---
 
-Extend the NHI and AI security lab with a simulated containment gateway that evaluates agent actions before they are allowed to proceed.
+## Day 3: Human-in-the-Loop Authorization
 
-The gateway combines explicit identity-based policy checks with behavioural monitoring. Its purpose is to demonstrate how suspicious agent activity can be detected, flagged for human review and temporarily blocked.
+This module explores how AI agents can be restricted from performing sensitive actions without appropriate authorization.
 
-### What was implemented
+The policy engine uses a default-deny approach.
 
-The Day 5 implementation is located in `day5/`.
+An action must satisfy the configured security policy before execution.
 
-It includes:
+### Security controls
 
-- `models.py` — defines action requests, security decisions and gateway configuration.
-- `policy.py` — defines an explicit allow-list of permitted identities, actions and resources.
-- `gateway.py` — evaluates requests, tracks recent activity, detects suspicious behaviour and manages the circuit breaker.
+- Explicitly permitted actions can proceed.
+- Unknown tools and identities are denied.
+- High-risk actions require human approval.
+- Sensitive actions cannot execute without valid approval.
+- Approval tokens are bound to the correct request.
+- Rejected or invalid approvals cannot authorize execution.
+- Approval tokens cannot be reused for different requests.
+- Authorization and execution decisions are recorded in audit logs.
 
-The gateway uses two main security controls:
+### Implementation
+
+| File | Purpose |
+|---|---|
+| `day3/policy_engine.py` | Authorization and policy evaluation |
+| `day3/approval_store.py` | Approval storage |
+| `day3/audit.py` | Audit logging |
+| `tests/test_tool_guardrails.py` | Tool authorization tests |
+| `tests/test_policy_audit_integration.py` | Policy and audit integration tests |
+| `tests/test_postgres_approval.py` | PostgreSQL approval lifecycle tests |
+
+The module demonstrates how human oversight can be incorporated into AI-agent tool authorization.
+
+---
+
+## Day 5: Rogue Agent and Token Containment
+
+This module explores runtime behavioural monitoring and containment for non-human identities and AI agents.
+
+The containment gateway evaluates agent actions against explicit policies and behavioural conditions.
+
+Its objective is to identify suspicious activity and prevent further actions when a configured security threshold is reached.
+
+### Security controls
 
 **1. Explicit policy enforcement**
 
-An identity can only perform actions that are explicitly permitted by the configured policy. Unlisted identity, action or resource combinations are denied by default.
+Only actions permitted by the configured policy are allowed.
 
-**2. Behaviour-based detection**
+**2. Behavioural monitoring**
 
-The gateway monitors action history using two rules: (1) an action-velocity threshold of four actions within a configured 10-second window, and (2) a sensitive internal action followed by a request involving an external or public scope.
+The gateway evaluates action history and monitors suspicious activity patterns.
 
-When suspicious behaviour is detected, the gateway can flag the request for human review and open a circuit breaker.
+**3. Velocity detection**
 
-### Rogue agent simulation
+Excessive action activity can trigger containment.
 
-The demonstration is located in `examples/run_simulation.py`.
+**4. Internal-to-external scope-change detection**
 
-It simulates the following sequence:
+A rapid transition from internal resource access to an external destination can be flagged.
 
-1. An agent reads an internal configuration resource. The request is allowed.
-2. The same agent attempts to send information to an external destination. The behaviour detector flags the request because of the rapid internal-to-external scope change.
-3. The circuit breaker opens and a human-review record is created.
-4. Further requests are blocked while the circuit breaker remains open.
+**5. Circuit breaker**
 
-The simulation records audit events in:
+When suspicious behaviour triggers the containment mechanism, subsequent actions are blocked while the breaker remains open.
 
-`reports/day5-demo-audit.jsonl`
+**6. Human review**
 
-This is local demonstration output and is excluded from Git using `.gitignore`.
+A containment event creates a pending review request.
 
-### Automated tests
+**7. Audit logging**
 
-Eleven dedicated tests are included in `tests/test_gateway.py`.
+The gateway records security decisions and containment events.
 
-They cover:
+### Implementation
 
+| File | Purpose |
+|---|---|
+| `day5/gateway.py` | Runtime containment gateway |
+| `day5/models.py` | Action request, decision and configuration models |
+| `day5/policy.py` | Policy definitions |
+| `examples/run_simulation.py` | Harmless containment demonstration |
+| `tests/test_gateway.py` | Gateway behaviour tests |
+| `tests/test_audit_log.py` | Audit logging tests |
+
+### Running the demonstration
+
+After installing the project, run:
+
+```powershell
+agentguard demo
+```
+
+### Demonstration results
+
+The simulation produces the following sequence:
+
+| Action | Decision | Explanation |
+|---|---|---|
+| Read internal configuration | ALLOWED | Explicit policy and behavioural checks passed |
+| Send to external sink | FLAGGED | Rapid internal-to-external scope change |
+| Read internal reports | BLOCKED | Circuit breaker is open |
+| Further request | BLOCKED | Containment remains active |
+
+The suspicious external action triggers the containment mechanism and creates a pending human review request.
+
+The demonstration records six audit events.
+
+Audit output:
+
+```text
+reports/day5-demo-audit.jsonl
+```
+
+**Safety:** No real files, credentials or network services are accessed by this simulation.
+
+### Important limitations
+
+- The simulation uses synthetic identities and actions.
+- It does not intercept a live commercial AI agent.
+- It does not provide production-ready cloud enforcement.
+- The human-review process is demonstrated through approval mechanisms, not a complete enterprise review interface.
+- Runtime containment requires further integration and security validation before production use.
+
+---
+
+## Installation
+
+### Requirements
+
+- Python 3.10 or later.
+- Git.
+- pip.
+
+### Clone the repository
+
+```powershell
+git clone https://github.com/sibandemalumbo62-gif/nhi-security-lab.git
+cd nhi-security-lab
+```
+
+### Create a virtual environment
+
+```powershell
+python -m venv .venv
+```
+
+Activate it:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### Install the project
+
+Upgrade pip:
+
+```powershell
+python -m pip install --upgrade pip
+```
+
+Install the project and development dependencies:
+
+```powershell
+python -m pip install -e ".[dev]"
+```
+
+This installs the local project in editable mode, including its development dependencies.
+
+---
+
+## Running the Demonstration
+
+Display available commands:
+
+```powershell
+agentguard --help
+```
+
+Run the Day 5 containment simulation:
+
+```powershell
+agentguard demo
+```
+
+The simulation demonstrates authorization decisions, behavioural detection, containment and audit event recording.
+
+---
+
+## Automated Testing
+
+The project uses Pytest to validate its security controls and application behaviour.
+
+Run the complete test suite:
+
+```powershell
+python -m pytest -v
+```
+
+
+### Latest local verification
+
+**Environment:** Windows, Python 3.14.6, Pytest 9.2.0, fresh virtual environment.
+
+| Metric | Result |
+|---|---:|
+| Tests collected | 78 |
+| Tests passed | 78 |
+| Tests failed | 0 |
+| Execution time | 6.05 seconds |
+
+**Result: 78 passed, 0 failed.**
+
+The test suite was run in a fresh virtual environment after installing the project and its development dependencies.
+
+
+
+
+
+### Areas covered by automated tests
+
+- Audit event creation and file persistence.
 - Explicitly permitted actions.
-- Default-deny behaviour for unlisted actions.
-- Action velocity detection.
+- Default-deny policy enforcement.
+- Behavioural velocity detection.
 - Internal-to-external scope-change detection.
-- Circuit-breaker activation.
-- Human-review record creation.
-- Audit event generation.
-- Circuit-breaker cooldown and reset.
-- Isolation of activity histories between identities.
-- Unknown identity handling.
-- Activity history window behaviour.
+- Circuit-breaker activation and reset.
+- Human review request creation.
+- NHI ownership validation.
+- Credential expiry and rotation.
+- Least-privilege policy restrictions.
+- Approval-token validation and reuse prevention.
+- PostgreSQL approval lifecycle behaviour.
+- AI-agent tool authorization and execution guardrails.
 
-Test results:
+These are local automated test results, not an independent penetration test or production security certification.
 
-- 11 Day 5 gateway tests passed.
-- 74 tests passed across the complete project.
-- 0 tests failed.
+---
 
-### Security scope and limitations
+## Security Architecture
 
-- This is a local simulation, not a production AI security gateway.
-- The gateway does not connect to a real AI model or intercept real cloud API requests.
-- The demonstration uses synthetic identities and resources.
-- No real credentials or access tokens are issued, revoked or rotated.
-- The circuit breaker only blocks requests that pass through this gateway.
-- The human-review process creates a pending review record; it does not provide a real approval interface.
-- Activity history is stored in memory and is lost when the process exits.
-- Behavioural detection uses defined rules and thresholds; it does not detect every form of prompt injection, compromised identity or malicious agent behaviour.
+The project contains several connected but distinct security modules.
 
-Day 5 demonstrates how policy enforcement, behavioural monitoring, audit logging and temporary containment can work together to reduce the risk of rogue agent activity.
+| Layer | Responsibility |
+|---|---|
+| Secret detection | Identify exposed credentials in Git history |
+| Identity governance | Examine NHI ownership and credential lifecycle |
+| Least privilege | Restrict machine identity permissions |
+| Authorization | Evaluate agent actions against security policies |
+| Human approval | Require authorization for sensitive actions |
+| Runtime containment | Detect suspicious behaviour and block subsequent requests |
+| Audit logging | Record security decisions and events |
+| Automated testing | Validate expected security behaviour |
+
+The modules demonstrate different parts of a broader NHI security strategy.
+
+They are not presented as a fully integrated enterprise security platform.
+
+---
+
+## Security Limitations
+
+This project is a defensive cybersecurity engineering lab.
+
+The following limitations apply:
+
+- Demonstration identities and inventories are synthetic.
+- The project does not automatically discover every identity in a live enterprise environment.
+- It does not currently provide complete integration with AWS, Azure, Google Cloud, Kubernetes or commercial identity providers.
+- It does not automatically revoke real credentials.
+- The AI-agent containment gateway is demonstrated using simulated actions.
+- Example IAM policies require environment-specific review before deployment.
+- Passing automated tests does not establish production readiness.
+- Security controls require additional integration, operational testing and independent validation before enterprise deployment.
+
+The project is intended to demonstrate practical understanding of non-human identity security, identity governance, least privilege, authorization, AI-agent security and auditability.
+
+---
+
+## Development Roadmap
+
+- [x] **Day 1:** Detect and prevent secrets in Git history.
+- [x] **Day 2:** Least-privilege JSON permission policies.
+- [x] **NHI Lifecycle Audit:** Ownership and credential lifecycle governance.
+- [x] **Day 3:** Human-in-the-loop authorization for AI agents.
+- [x] **Day 5:** Rogue-agent behavioural detection and containment.
+- [ ] Further integration testing and security validation.
+- [ ] Expand runtime integrations and practical deployment scenarios.
+- [ ] Improve documentation and reproducibility.
+
+---
+
+## References
+
+- [OWASP Non-Human Identities Top 10](https://owasp.org/www-project-non-human-identities-top-10/)
+- [Gitleaks](https://github.com/gitleaks/gitleaks)
+- [AWS IAM Best Practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html)
+- [Python Packaging User Guide](https://packaging.python.org/)
+- [Pytest Documentation](https://docs.pytest.org/)
+
+---
+
+## Author
+
+Developed as an independent, hands-on cybersecurity engineering project focused on non-human identity security, identity governance, least-privilege access and AI-agent authorization.
+
+**GitHub repository:**
+https://github.com/sibandemalumbo62-gif/nhi-security-lab
