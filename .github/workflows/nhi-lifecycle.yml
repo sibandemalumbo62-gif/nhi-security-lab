@@ -22,8 +22,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install pytest
-        run: python -m pip install pytest
+      - name: Install project and test dependencies
+        run: python -m pip install -e ".[dev]"
 
       - name: Run all automated tests
         run: python -m pytest -v
