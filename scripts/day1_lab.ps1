@@ -97,8 +97,8 @@ New-Item -ItemType Directory -Path $Sandbox | Out-Null
 Set-Location $Sandbox
 Run "git init -b main"
 git init -b main | Out-Null
-git config user.name "Lab User"
-git config user.email "lab@example.com"
+git config user.name "Security Analyst"
+git config user.email "security.analyst@northstar.example"
 Write-Host "Sandbox created at: $Sandbox"
 Wait-Lab
 

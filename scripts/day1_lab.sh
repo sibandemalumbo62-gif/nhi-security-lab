@@ -22,7 +22,7 @@ FAKE_SK="wJalrXUtn""FEMI/K7MD""ENG/bPxRfi""CYzq9v4Lm2Tn"
 step 1 "Create a throwaway sandbox repo" "A clean, isolated repo means this experiment cannot touch any real project."
 rm -rf "$SANDBOX"; mkdir -p "$SANDBOX"; cd "$SANDBOX" || exit 1
 git init -q -b main
-git config user.name "Lab User"; git config user.email "lab@example.com"
+git config user.name "Security Analyst"; git config user.email "security.analyst@northstar.example"
 echo "Sandbox created at: $SANDBOX"; wait_lab
 
 step 2 "Commit 1: an ordinary app" "This is the 'before the mistake' state. Nothing sensitive yet."

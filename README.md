@@ -1,4 +1,4 @@
-﻿# Non-Human Identity (NHI) & AI Security Lab
+# Non-Human Identity (NHI) & AI Security Lab
 
 A hands-on cybersecurity engineering lab focused on securing non-human identities (NHIs), machine credentials, service accounts and autonomous AI agents.
 
@@ -24,13 +24,14 @@ The lab uses synthetic identities, simulated actions and controlled demonstratio
 3. [Day 2: Least-Privilege Access Policies](#day-2-least-privilege-access-policies)
 4. [NHI Lifecycle Audit](#nhi-lifecycle-audit--identity-governance)
 5. [Day 3: Human-in-the-Loop Authorization](#day-3-human-in-the-loop-authorization)
-6. [Day 5: Rogue Agent and Token Containment](#day-5-rogue-agent-and-token-containment)
-7. [Installation](#installation)
-8. [Running the Demonstration](#running-the-demonstration)
-9. [Automated Testing](#automated-testing)
-10. [Security Architecture](#security-architecture)
-11. [Security Limitations](#security-limitations)
-12. [Development Roadmap](#development-roadmap)
+6. [Day 4: LDAP Identity Collection and NHI Lifecycle](#day-4-ldap-identity-collection-and-nhi-lifecycle)
+7. [Day 5: Rogue Agent and Token Containment](#day-5-rogue-agent-and-token-containment)
+8. [Installation](#installation)
+9. [Running the Demonstration](#running-the-demonstration)
+10. [Automated Testing](#automated-testing)
+11. [Security Architecture](#security-architecture)
+12. [Security Limitations](#security-limitations)
+13. [Development Roadmap](#development-roadmap)
 
 ---
 
@@ -304,6 +305,38 @@ An action must satisfy the configured security policy before execution.
 The module demonstrates how human oversight can be incorporated into AI-agent tool authorization.
 
 ---
+
+## Day 4: LDAP Identity Collection and NHI Lifecycle
+
+This module demonstrates how non-human identities can be collected from an LDAP directory and assessed for ownership and credential lifecycle risks.
+
+### What it demonstrates
+
+- Collecting service-account attributes from a local OpenLDAP directory.
+- Resolving human owners through LDAP manager references.
+- Exporting identity metadata into JSON.
+- Identifying expired credentials and overdue credential rotation.
+- Recording findings in an audit report.
+
+### Implementation
+
+| File | Purpose |
+|---|---|
+| `scripts/collect_ldap_nhi.py` | Read-only LDAP identity collector |
+| `scripts/audit_ldap_nhi.py` | NHI ownership and lifecycle auditor |
+| `day4/ldap-schema/` | Custom LDAP lifecycle attribute definitions |
+| `inventory/ldap_nhi_export.json` | Local generated LDAP export |
+| `reports/ldap_nhi_audit_report.json` | Local generated audit report |
+
+### Requirements and limitations
+
+LDAP collection requires Docker Desktop, a running Docker engine, and a separately configured OpenLDAP container named `identity-openldap` with the expected directory structure and schema.
+
+The repository does not currently include a Docker Compose environment for automatically deploying this LDAP setup.
+
+The collector has not been verified against a fresh independent installation. Generated LDAP exports and audit reports are kept locally and are not included as public evidence.
+
+The auditor can also be examined separately using the supplied synthetic NHI inventory demonstrations.
 
 ## Day 5: Rogue Agent and Token Containment
 

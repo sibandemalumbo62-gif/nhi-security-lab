@@ -1,5 +1,9 @@
-# Copy this file to canary.local.txt and fill in your own Canarytoken key.
-# canary.local.txt is gitignored. Never commit, push, zip, or screenshot it.
+# TEMPLATE ONLY - NOT A REAL CREDENTIAL.
+# Copy this file to canary.local.txt only when running the optional Canarytoken demo.
+# Replace the placeholders with credentials generated specifically for your Canarytoken.
+# Never use real AWS credentials.
+# Never commit, push, zip, or screenshot canary.local.txt.
+
 [default]
-aws_access_key_id = AKIA................
-aws_secret_access_key = ........................................
+aws_access_key_id = YOUR_CANARYTOKEN_ACCESS_KEY_ID
+aws_secret_access_key = YOUR_CANARYTOKEN_SECRET_ACCESS_KEY
