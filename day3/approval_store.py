@@ -35,6 +35,31 @@ class PostgresApprovalStore:
         """Open a PostgreSQL connection."""
         return psycopg.connect(**self.config)
 
+    def initialize(self):
+        """Create the approval table if it does not already exist."""
+
+        with self._connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS public.approval_requests (
+                        id BIGSERIAL PRIMARY KEY,
+                        agent_id TEXT NOT NULL,
+                        tool_name TEXT NOT NULL,
+                        action TEXT NOT NULL,
+                        resource TEXT NOT NULL,
+                        status TEXT NOT NULL CHECK (
+                            status IN ('approved', 'denied', 'consumed')
+                        ),
+                        token_hash TEXT UNIQUE,
+                        expires_at TIMESTAMPTZ,
+                        approved_at TIMESTAMPTZ,
+                        consumed_at TIMESTAMPTZ,
+                        approver_id TEXT NOT NULL
+                    )
+                    """
+                )
+
     @staticmethod
     def _hash_token(token):
         """Hash a token before it is stored or searched."""
@@ -76,7 +101,7 @@ class PostgresApprovalStore:
             with conn.cursor() as cur:
                 cur.execute(
                     """
-                    INSERT INTO approval_requests (
+                    INSERT INTO public.approval_requests (
                         agent_id,
                         tool_name,
                         action,
@@ -139,7 +164,7 @@ class PostgresApprovalStore:
                 # Atomically change approved to consumed.
                 cur.execute(
                     """
-                    UPDATE approval_requests
+                    UPDATE public.approval_requests
                     SET
                         status = 'consumed',
                         consumed_at = NOW()
@@ -175,7 +200,7 @@ class PostgresApprovalStore:
                         resource,
                         status,
                         expires_at > NOW()
-                    FROM approval_requests
+                    FROM public.approval_requests
                     WHERE token_hash = %s
                     """,
                     (token_hash,),

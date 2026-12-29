@@ -11,6 +11,12 @@ from day3.policy_engine import PolicyEngine, ToolRequest
 
 
 @pytest.fixture
+def postgres_store():
+    store = PostgresApprovalStore()
+    store.initialize()
+    return store
+
+@pytest.fixture
 def policy():
     return {
         "agents": {
@@ -28,8 +34,8 @@ def policy():
     }
 
 
-def test_postgres_approval_lifecycle(policy):
-    store = PostgresApprovalStore()
+def test_postgres_approval_lifecycle(policy, postgres_store):
+    store = postgres_store
     engine = PolicyEngine(policy, approval_store=store)
 
     request = ToolRequest(
@@ -128,8 +134,8 @@ def test_postgres_approval_lifecycle(policy):
             print("Temporary lifecycle test record cleaned up.")
 
 
-def test_postgres_rejected_approval_cannot_execute(policy):
-    store = PostgresApprovalStore()
+def test_postgres_rejected_approval_cannot_execute(policy, postgres_store):
+    store = postgres_store
     engine = PolicyEngine(policy, approval_store=store)
 
     request = ToolRequest(
@@ -192,8 +198,8 @@ def test_postgres_rejected_approval_cannot_execute(policy):
                 )
 
 
-def test_postgres_approval_request_mismatch(policy):
-    store = PostgresApprovalStore()
+def test_postgres_approval_request_mismatch(policy, postgres_store):
+    store = postgres_store
     engine = PolicyEngine(policy, approval_store=store)
 
     original_request = ToolRequest(
@@ -264,8 +270,8 @@ def test_postgres_approval_request_mismatch(policy):
                 )
 
 
-def test_postgres_expired_approval_cannot_execute(policy):
-    store = PostgresApprovalStore()
+def test_postgres_expired_approval_cannot_execute(policy, postgres_store):
+    store = postgres_store
     engine = PolicyEngine(policy, approval_store=store)
 
     request = ToolRequest(
