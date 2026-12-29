@@ -1,4 +1,4 @@
-# Non-Human Identity (NHI) & AI Security Lab
+﻿# Non-Human Identity (NHI) & AI Security Lab
 
 A hands-on cybersecurity engineering lab focused on securing non-human identities (NHIs), machine credentials, service accounts and autonomous AI agents.
 
@@ -588,6 +588,7 @@ The project is intended to demonstrate practical understanding of non-human iden
 - [x] **Day 2:** Least-privilege JSON permission policies.
 - [x] **NHI Lifecycle Audit:** Ownership and credential lifecycle governance.
 - [x] **Day 3:** Human-in-the-loop authorization for AI agents.
+- [x] **Day 4:** LDAP identity collection and NHI lifecycle governance.
 - [x] **Day 5:** Rogue-agent behavioural detection and containment.
 - [ ] Further integration testing and security validation.
 - [ ] Expand runtime integrations and practical deployment scenarios.
