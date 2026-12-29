@@ -1,6 +1,9 @@
 ﻿# Non-Human Identity (NHI) & AI Security Lab
 
 A hands-on cybersecurity engineering lab focused on securing non-human identities (NHIs), machine credentials, service accounts and autonomous AI agents.
+**Live Website:** [Explore the NHI & AI Security Lab](https://sibandemalumbo62-gif.github.io/nhi-security-lab/)
+
+**GitHub Repository:** [View the source code and evidence](https://github.com/sibandemalumbo62-gif/nhi-security-lab)
 
 This project explores practical security controls for:
 
