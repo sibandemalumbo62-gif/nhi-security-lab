@@ -179,7 +179,7 @@ Automated tests check that the restricted policy does not introduce unnecessary 
 
 ---
 
-## NHI Lifecycle Audit — Identity Governance
+## NHI Lifecycle Audit - Identity Governance
 
 This module extends the lab beyond detecting leaked secrets.
 
@@ -290,6 +290,8 @@ An action must satisfy the configured security policy before execution.
 - Rejected or invalid approvals cannot authorize execution.
 - Approval tokens cannot be reused for different requests.
 - Authorization and execution decisions are recorded in audit logs.
+
+The PostgreSQL-backed approval store persists decisions, stores SHA-256 hashes of approval tokens, enforces token expiry, and atomically consumes valid approvals once. Approval tokens are bound to the agent, tool, action, and resource in the request. The database initializer creates the table if absent; it does not perform schema migrations.
 
 ### Implementation
 
@@ -511,7 +513,6 @@ python -m pytest -v
 | Tests collected | 78 |
 | Tests passed | 78 |
 | Tests failed | 0 |
-| Execution time | 6.05 seconds |
 
 **Result: 78 passed, 0 failed.**
 

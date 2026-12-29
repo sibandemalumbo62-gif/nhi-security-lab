@@ -250,63 +250,31 @@ It is not a tamper-proof or independently protected audit system.
 
 
 
-\## 7. Security Tests
+## 7. Security Tests
 
-
-
-The Day 3 test suite contains 29 automated tests.
-
-
+The Day 3 test suite contains 33 automated tests.
 
 | Test file | Tests |
-
 |---|---:|
+| `test_tool_guardrails.py` | 16 |
+| `test_audit_log.py` | 3 |
+| `test_policy_audit_integration.py` | 10 |
+| `test_postgres_approval.py` | 4 |
+| **Total** | **33** |
 
-| `test\_tool\_guardrails.py` | 16 |
+All 33 Day 3 tests are included in the full project test suite.
 
-| `test\_audit\_log.py` | 3 |
+The PostgreSQL tests cover:
 
-| `test\_policy\_audit\_integration.py` | 10 |
+- Recording an approval decision.
+- Consuming a valid approval.
+- Preventing rejected approvals from authorizing execution.
+- Rejecting approvals for a different request.
+- Preventing expired approvals from authorizing execution.
 
-| \*\*Total\*\* | \*\*29\*\* |
+The PostgreSQL-backed approval store persists approval records in a database. It stores SHA-256 token hashes rather than raw approval tokens, applies an expiry time, and atomically changes a valid approval from `approved` to `consumed`.
 
-
-
-Verified result:
-
-
-
-`29 passed in 0.89s`
-
-
-
-The tests cover:
-
-
-
-\- Low-risk actions.
-
-\- Sensitive actions requiring approval.
-
-\- Unknown agents and tools.
-
-\- Explicitly denied actions.
-
-\- Missing approval.
-
-\- Rejected approval.
-
-\- Approval-token reuse.
-
-\- Approval-token mismatch.
-
-\- Automatic audit logging.
-
-\- Missing or invalid executors.
-
-
-
-\## 8. Threats Addressed
+## 8. Threats Addressed
 
 
 
@@ -346,45 +314,32 @@ This is a local prototype, not a production-ready security gateway.
 
 Current limitations include:
 
-
-
-\- Human approver identities are not authenticated by an external identity provider.
-
-\- Approval tokens are stored in memory and do not survive a restart.
-
-\- Tokens do not currently have an expiration mechanism.
-
-\- The audit log does not provide tamper-proof storage.
-
-\- The logger does not provide multi-process coordination.
-
-\- The system uses simulated tool execution rather than real external integrations.
-
-\- Policy changes are not linked to a versioned approval record.
-
-
+- Human approver identities are not authenticated by an external identity provider. The application currently receives the approver ID as an input.
+- The database table initializer uses `CREATE TABLE IF NOT EXISTS`; it is not a database schema migration system.
+- The audit log does not provide tamper-proof storage.
+- The logger does not provide multi-process coordination.
+- The system uses simulated tool execution rather than real external integrations.
+- Policy changes are not linked to a versioned approval record.
 
 Possible future improvements include:
 
 
 
-\- Integration with an identity provider.
+- Integration with an identity provider.
 
-\- Expiring and persistent approval tokens.
+- Cryptographic integrity protection for audit records.
 
-\- Cryptographic integrity protection for audit records.
+- Centralised security monitoring.
 
-\- Centralised security monitoring.
+- Policy versioning.
 
-\- Policy versioning.
+- Additional tests for concurrency and failure conditions.
 
-\- Additional tests for concurrency and failure conditions.
-
-\- Integration with a controlled AI agent environment.
+- Integration with a controlled AI agent environment.
 
 
 
-\## 10. Safety Boundary
+## 10. Safety Boundary
 
 
 
@@ -408,4 +363,4 @@ The implementation demonstrates how AI agent actions can be checked before execu
 
 
 
-All 29 Day 3 automated tests passed.
+All 33 Day 3 automated tests passed as part of the full project test suite.
